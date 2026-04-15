@@ -4,7 +4,7 @@ Este proyecto es la evolución de un prototipo funcional desarrollado en Java pa
 
 ## Datos del Proyecto
 
-- **Autor:** Federico Arias Ruiz
+- **Autor:** Federico Arias Ruiz - Jeronimo Mayorca Arias
 - **Institución:** Corporación Universitaria Iberoamericana
 - **Asignatura:** Estructura de Datos
 - **Docente:** Jose Ruiz
