@@ -12,32 +12,31 @@ public class GUIBiblioteca extends JFrame {
         sistema.registrarUsuario("1001", "Federico Arias Ruiz");
         sistema.registrarLibro("999", "Estructuras de Datos", "Tecnología");
 
-        // Configuración de la ventana principal
-        setTitle("Sistema de Biblioteca - Estructura de Datos (Iberoamericana)");
-        setSize(850, 500);
+        setTitle("Sistema de Biblioteca - Corte 2 (Árboles Binarios)");
+        setSize(850, 550);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setLocationRelativeTo(null); // Centrar en la pantalla
+        setLocationRelativeTo(null);
         setLayout(new BorderLayout(10, 10));
-        getContentPane().setBackground(new Color(240, 245, 250)); // Color de fondo azul claro
+        getContentPane().setBackground(new Color(240, 245, 250));
 
         // --- ENCABEZADO ---
-        JLabel lblTitulo = new JLabel("📚 Gestión de Biblioteca Estructuras de Datos", SwingConstants.CENTER);
+        JLabel lblTitulo = new JLabel("🌳 Gestión con Árboles Binarios de Búsqueda", SwingConstants.CENTER);
         lblTitulo.setFont(new Font("Segoe UI", Font.BOLD, 26));
         lblTitulo.setForeground(new Color(20, 50, 100));
         lblTitulo.setBorder(BorderFactory.createEmptyBorder(15, 0, 15, 0));
         add(lblTitulo, BorderLayout.NORTH);
 
-        // --- PANEL DE BOTONES (Izquierda) ---
+        // --- PANEL DE BOTONES ---
         JPanel panelBotones = new JPanel(new GridLayout(6, 1, 10, 15));
         panelBotones.setBorder(BorderFactory.createEmptyBorder(10, 15, 10, 15));
         panelBotones.setOpaque(false);
 
-        JButton btnRegLibro = crearBoton("📖 Registrar Libro", new Color(46, 204, 113));
+        JButton btnRegLibro = crearBoton("🌳 Insertar en Árbol", new Color(39, 174, 96));
         JButton btnRegUsuario = crearBoton("👤 Registrar Usuario", new Color(52, 152, 219));
-        JButton btnPrestar = crearBoton("🤝 Prestar / Reservar", new Color(241, 196, 15));
+        JButton btnPrestar = crearBoton("🤝 Prestar (Búsqueda BST)", new Color(241, 196, 15));
         JButton btnDevolver = crearBoton("↩️ Devolver Libro", new Color(230, 126, 34));
         JButton btnHistorial = crearBoton("📋 Ver Auditoría (Pila)", new Color(155, 89, 182));
-        JButton btnSalir = crearBoton("❌ Salir", new Color(231, 76, 60));
+        JButton btnSalir = crearBoton("❌ Salir", new Color(192, 57, 43));
 
         panelBotones.add(btnRegLibro);
         panelBotones.add(btnRegUsuario);
@@ -45,90 +44,77 @@ public class GUIBiblioteca extends JFrame {
         panelBotones.add(btnDevolver);
         panelBotones.add(btnHistorial);
         panelBotones.add(btnSalir);
-        
         add(panelBotones, BorderLayout.WEST);
 
-        // --- PANTALLA DE RESULTADOS (Centro) ---
+        // --- PANTALLA ---
         pantallaConsola = new JTextArea();
         pantallaConsola.setEditable(false);
         pantallaConsola.setFont(new Font("Consolas", Font.PLAIN, 15));
-        pantallaConsola.setBackground(new Color(40, 44, 52)); // Modo oscuro para la consola
-        pantallaConsola.setForeground(new Color(171, 178, 191));
+        pantallaConsola.setBackground(new Color(30, 30, 30));
+        pantallaConsola.setForeground(new Color(0, 255, 127)); // Verde consola
         pantallaConsola.setMargin(new Insets(10, 10, 10, 10));
         
-        pantallaConsola.setText("Bienvenido, Federico. Sistema iniciado correctamente.\nDatos de prueba cargados en las Listas.\n\n");
+        pantallaConsola.setText("INICIO CORTE 2: Catálogo migrado a Árbol Binario de Búsqueda (BST).\n\n");
 
         JScrollPane scrollPane = new JScrollPane(pantallaConsola);
-        scrollPane.setBorder(BorderFactory.createTitledBorder("Log de Operaciones del Sistema"));
+        scrollPane.setBorder(BorderFactory.createTitledBorder("Monitor de Eficiencia Algorítmica"));
         add(scrollPane, BorderLayout.CENTER);
 
-        // --- EVENTOS DE LOS BOTONES ---
-
+        // --- EVENTOS ---
         btnRegLibro.addActionListener(e -> {
-            String isbn = JOptionPane.showInputDialog(this, "Ingrese ISBN:");
+            String isbn = JOptionPane.showInputDialog(this, "ISBN (Clave del Árbol):");
             if (isbn == null || isbn.isEmpty()) return;
-            String titulo = JOptionPane.showInputDialog(this, "Ingrese Título:");
+            String titulo = JOptionPane.showInputDialog(this, "Título del Libro:");
             String[] cats = sistema.getCategorias();
-            String cat = (String) JOptionPane.showInputDialog(this, "Seleccione Categoría:", "Categoría", JOptionPane.QUESTION_MESSAGE, null, cats, cats[0]);
+            String cat = (String) JOptionPane.showInputDialog(this, "Categoría:", "Categoría", JOptionPane.QUESTION_MESSAGE, null, cats, cats[0]);
             
             if(titulo != null && cat != null) {
-                String msj = sistema.registrarLibro(isbn, titulo, cat);
-                agregarLog(msj);
+                agregarLog(sistema.registrarLibro(isbn, titulo, cat));
             }
         });
 
         btnRegUsuario.addActionListener(e -> {
-            String id = JOptionPane.showInputDialog(this, "Ingrese ID o Cédula:");
-            if (id == null || id.isEmpty()) return;
-            String nombre = JOptionPane.showInputDialog(this, "Ingrese Nombre Completo:");
-            if(nombre != null) {
-                String msj = sistema.registrarUsuario(id, nombre);
-                agregarLog(msj);
+            String id = JOptionPane.showInputDialog(this, "ID Usuario:");
+            String nombre = JOptionPane.showInputDialog(this, "Nombre:");
+            if(id != null && nombre != null) {
+                agregarLog(sistema.registrarUsuario(id, nombre));
             }
         });
 
         btnPrestar.addActionListener(e -> {
-            String isbn = JOptionPane.showInputDialog(this, "ISBN del libro a solicitar:");
-            if (isbn == null || isbn.isEmpty()) return;
-            String idUsr = JOptionPane.showInputDialog(this, "ID del usuario solicitante:");
-            if(idUsr != null) {
-                String msj = sistema.prestarLibro(isbn, idUsr);
-                agregarLog(msj);
+            String isbn = JOptionPane.showInputDialog(this, "ISBN a buscar en el Árbol:");
+            String idUsr = JOptionPane.showInputDialog(this, "ID del usuario:");
+            if(isbn != null && idUsr != null) {
+                agregarLog(sistema.prestarLibro(isbn, idUsr));
             }
         });
 
         btnDevolver.addActionListener(e -> {
-            String isbn = JOptionPane.showInputDialog(this, "ISBN del libro a devolver:");
-            if(isbn != null && !isbn.isEmpty()) {
-                String msj = sistema.devolverLibro(isbn);
-                agregarLog(msj);
+            String isbn = JOptionPane.showInputDialog(this, "ISBN del libro:");
+            if(isbn != null) {
+                agregarLog(sistema.devolverLibro(isbn));
             }
         });
 
         btnHistorial.addActionListener(e -> {
-            agregarLog("\n--- HISTORIAL DE TRANSACCIONES (LIFO) ---");
+            agregarLog("\n--- AUDITORÍA DE ESTRUCTURAS ---");
             agregarLog(sistema.obtenerHistorial());
         });
 
         btnSalir.addActionListener(e -> System.exit(0));
     }
 
-    // Método auxiliar para diseñar los botones
     private JButton crearBoton(String texto, Color color) {
         JButton btn = new JButton(texto);
-        btn.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        btn.setFont(new Font("Segoe UI", Font.BOLD, 13));
         btn.setBackground(color);
         btn.setForeground(Color.WHITE);
-        btn.setFocusPainted(false);
-        btn.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
         btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         return btn;
     }
 
-    // Método para imprimir en la pantalla de la GUI
     private void agregarLog(String mensaje) {
         pantallaConsola.append(mensaje + "\n");
-        // Auto-scroll hacia abajo
         pantallaConsola.setCaretPosition(pantallaConsola.getDocument().getLength());
     }
 }
