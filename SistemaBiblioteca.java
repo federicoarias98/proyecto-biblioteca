@@ -2,27 +2,33 @@ import java.util.LinkedList;
 import java.util.Stack;
 
 public class SistemaBiblioteca {
-    // CAMBIO CORTE 2: El catálogo ahora es un Árbol (NodoArbol) en lugar de LinkedList
-    private NodoArbol raizCatalogo; 
-    private LinkedList<Usuario> usuarios; 
-    private Stack<String> historial; 
-    private String[] categoriasFijas; 
+    private NodoArbol raizCatalogo;
+    private LinkedList<Usuario> usuarios;
+    private Stack<String> historial;
+    private String[] categoriasFijas;
+    private GrafoBiblioteca grafoInteracciones;
 
     public SistemaBiblioteca() {
         this.raizCatalogo = null;
         this.usuarios = new LinkedList<>();
         this.historial = new Stack<>();
         this.categoriasFijas = new String[]{"Ciencias", "Literatura", "Historia", "Tecnología"};
+        this.grafoInteracciones = new GrafoBiblioteca();
     }
 
     public String[] getCategorias() {
         return categoriasFijas;
     }
 
-    // MÉTODOS DEL ÁRBORE (BST)
+    public GrafoBiblioteca getGrafo() {
+        return grafoInteracciones;
+    }
+
+    // MÉTODOS DEL ÁRBOL (BST)
     public String registrarLibro(String isbn, String titulo, String categoria) {
         Libro nuevo = new Libro(isbn, titulo, categoria);
         raizCatalogo = insertarRecursivo(raizCatalogo, nuevo);
+        grafoInteracciones.agregarNodo(isbn);
         historial.push("Registro en Árbol (BST): " + titulo);
         return "✅ Libro '" + titulo + "' registrado en el Árbol de Búsqueda.";
     }
@@ -31,7 +37,6 @@ public class SistemaBiblioteca {
         if (actual == null) {
             return new NodoArbol(libro);
         }
-        // Comparación por ISBN para decidir rama izquierda o derecha
         if (libro.getIsbn().compareTo(actual.libro.getIsbn()) < 0) {
             actual.izquierdo = insertarRecursivo(actual.izquierdo, libro);
         } else if (libro.getIsbn().compareTo(actual.libro.getIsbn()) > 0) {
@@ -53,12 +58,13 @@ public class SistemaBiblioteca {
     // MÉTODOS DE NEGOCIO
     public String registrarUsuario(String id, String nombre) {
         usuarios.add(new Usuario(id, nombre));
+        grafoInteracciones.agregarNodo(id);
         historial.push("Registro Usuario: " + nombre);
         return "✅ Usuario '" + nombre + "' registrado con éxito.";
     }
 
     public String prestarLibro(String isbn, String idUsuario) {
-        Libro libro = buscarLibroEnArbol(raizCatalogo, isbn); // Búsqueda O(log n)
+        Libro libro = buscarLibroEnArbol(raizCatalogo, isbn);
         Usuario usuario = buscarUsuario(idUsuario);
 
         if (libro == null) return "❌ Error: Libro no encontrado en el Árbol.";
@@ -66,7 +72,8 @@ public class SistemaBiblioteca {
 
         if (libro.isDisponible()) {
             libro.setDisponible(false);
-            historial.push("Préstamo: '" + libro.getTitulo() + "' a " + usuario.getNombre());
+            grafoInteracciones.agregarArista(idUsuario, isbn, 1);
+            historial.push("Préstamo [Grafo]: '" + libro.getTitulo() + "' a " + usuario.getNombre());
             return "✅ Préstamo exitoso. Entregar a " + usuario.getNombre();
         } else {
             libro.getColaReservas().add(usuario);
@@ -75,16 +82,18 @@ public class SistemaBiblioteca {
         }
     }
 
-    public String devolverLibro(String isbn) {
+    public String devolverLibro(String idUsuario, String isbn) {
         Libro libro = buscarLibroEnArbol(raizCatalogo, isbn);
         if (libro == null) return "❌ Error: Libro no encontrado.";
 
-        historial.push("Devolución: '" + libro.getTitulo() + "'");
+        grafoInteracciones.eliminarArista(idUsuario, isbn);
+        historial.push("Devolución [Grafo]: '" + libro.getTitulo() + "' por usuario " + idUsuario);
         String mensaje = "✅ Libro '" + libro.getTitulo() + "' devuelto.\n";
 
         if (!libro.getColaReservas().isEmpty()) {
             Usuario siguiente = libro.getColaReservas().poll();
-            historial.push("Asignación por Reserva: '" + libro.getTitulo() + "' a " + siguiente.getNombre());
+            grafoInteracciones.agregarArista(siguiente.getId(), isbn, 1);
+            historial.push("Asignación por Reserva [Grafo]: '" + libro.getTitulo() + "' a " + siguiente.getNombre());
             libro.setDisponible(false);
             mensaje += "🔔 ¡Atención! Asignado automáticamente de la cola a: " + siguiente.getNombre();
         } else {
@@ -94,7 +103,7 @@ public class SistemaBiblioteca {
     }
 
     public String obtenerHistorial() {
-        if(historial.isEmpty()) return "No hay transacciones recientes.";
+        if (historial.isEmpty()) return "No hay transacciones recientes.";
         StringBuilder sb = new StringBuilder();
         int mostrados = 0;
         for (int i = historial.size() - 1; i >= 0 && mostrados < 10; i--) {
